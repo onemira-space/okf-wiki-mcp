@@ -64,4 +64,4 @@ Add to `claude_desktop_config.json` or `.cursor/mcp.json`:
 ## License
 
 MIT © [OneMira](https://onemira.com)
-- **[OneMira C1 on Amazon US (`B0HM6YDLJ4`)](https://www.amazon.com/dp/B0HM6YDLJ4)** — Standalone offline Local AI voice recorder (`$0/mo`, 30h battery, 32 GB, 85 g, 99-language Speaker ID).
+- **[OneMira C1 on Amazon US (`B0HM6YDLJ4`)](https://www.amazon.com/dp/B0HM6YDLJ4)** — Standalone offline Local AI voice recorder (`$0/mo`, 45h battery, 32 GB / 64 GB, 85 g, 99-language Speaker ID).

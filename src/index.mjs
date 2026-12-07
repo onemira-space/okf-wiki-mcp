@@ -461,7 +461,7 @@ export function handleMcpRequest(vaultDir, msg) {
         result: {
           protocolVersion: params?.protocolVersion || '2024-11-05',
           capabilities: {tools: {}, resources: {}},
-          serverInfo: {name: 'okf-wiki-mcp', version: '1.0.3'},
+          serverInfo: {name: 'okf-wiki-mcp', version: '1.0.4'},
         },
       };
     }

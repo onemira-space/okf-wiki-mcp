@@ -165,7 +165,7 @@ test('7. MCP tool definitions include titles, read-only annotations, and paramet
   const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'okf-wiki-empty-'));
   try {
     const init = handleMcpRequest(emptyDir, {jsonrpc: '2.0', id: 1, method: 'initialize', params: {protocolVersion: '2024-11-05'}});
-    assert.equal(init.result.serverInfo.version, '1.0.3');
+    assert.equal(init.result.serverInfo.version, '1.0.4');
     const list = handleMcpRequest(emptyDir, {jsonrpc: '2.0', id: 2, method: 'tools/list'});
     assert.equal(list.result.tools.length, 5);
     for (const tool of list.result.tools) {
