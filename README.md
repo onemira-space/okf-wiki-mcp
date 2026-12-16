@@ -4,9 +4,10 @@
 
 Zero-dependency, 100% offline **Model Context Protocol (`MCP` JSON-RPC 2.0)** stdio server and CLI for querying local **Google OKF v0.2** and **Obsidian Markdown** meeting-notes vaults inside **Claude Desktop**, **Claude Code**, **Cursor**, **Windsurf**, and **OneMira**.
 
-- **Zero npm runtime dependencies** — pure Node.js `>=18` standard library (`node:fs`, `node:path`), auditable in under 350 lines.
+- **Zero npm runtime dependencies** — pure Node.js `>=18` standard library (`node:fs`, `node:path`), single-file auditable core (`src/index.mjs`).
 - **100% Local & Zero Cloud** — reads `.md` transcripts, YAML frontmatter, `[[wiki-links]]`, and `- [ ]` action items directly from disk with zero external network calls.
-- **Works with any local Markdown vault** — Obsidian vaults, transcripts migrated via [`transcript-to-okf`](https://github.com/onemira-space/transcript-to-okf) from Otter/Plaud/HiNotes/Notta, or live spoken context captured by the [OneMira C1 AI Voice Recorder](https://onemira.com/products/c1) (`$0/mo` Local AI · Works Standalone · Speaker ID · Zero Cloud).
+- **Unicode / CJK & macOS NFD-safe** — normalizes macOS APFS NFD filenames against NFC `[[wiki-links]]`, and extracts Unicode/Hangul/CJK `@owner` assignments and inline speaker labels cleanly.
+- **Works with any local Markdown vault** — Obsidian vaults, transcripts migrated via [`transcript-to-okf`](https://github.com/onemira-space/transcript-to-okf) from Otter/Plaud/HiNotes/Notta, or local notes captured with [OneMira](https://onemira.com/products/c1).
 
 ---
 
@@ -64,4 +65,3 @@ Add to `claude_desktop_config.json` or `.cursor/mcp.json`:
 ## License
 
 MIT © [OneMira](https://onemira.com)
-- **[OneMira C1 on Amazon US (`B0HM6YDLJ4`)](https://www.amazon.com/dp/B0HM6YDLJ4)** — Standalone offline Local AI voice recorder (`$0/mo`, 45h battery, 32 GB / 64 GB, 85 g, 99-language Speaker ID).

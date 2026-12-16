@@ -43,8 +43,16 @@ export function parseFrontmatter(raw) {
   return {frontmatter, body};
 }
 
+function nfc(s) {
+  return String(s ?? '').normalize('NFC');
+}
+
+function normKey(s) {
+  return nfc(s).trim().toLowerCase();
+}
+
 function stripQuotes(s) {
-  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.startsWith("'"))) {
+  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
     return s.slice(1, -1);
   }
   return s;
@@ -55,7 +63,7 @@ export function extractWikiLinks(text) {
   const re = /\[\[([^[\]|#]+)(?:#[^[\]|]*)?(?:\|[^[\]]*)?\]\]/g;
   let m;
   while ((m = re.exec(text)) !== null) {
-    const target = m[1].trim();
+    const target = nfc(m[1]).trim();
     if (target) links.add(target);
   }
   return [...links];
@@ -68,12 +76,14 @@ export function extractActionItems(body, relPath) {
     if (!m) return;
     const completed = m[1].toLowerCase() === 'x';
     const text = m[2].trim();
-    const ownerMatch = text.match(/@([A-Za-z0-9_.-]+)/) || text.match(/\*\*([A-Za-z0-9 _.-]{2,30})\*\*\s*:/);
+    const ownerMatch =
+      text.match(/@([\p{L}\p{N}_.-]+)/u) ||
+      text.match(/\*\*([\p{L}\p{N} _.-]{2,30})\*\*\s*:/u);
     items.push({
       file: relPath,
       line: idx + 1,
       completed,
-      owner: ownerMatch ? ownerMatch[1].trim() : null,
+      owner: ownerMatch ? nfc(ownerMatch[1]).trim() : null,
       text,
     });
   });
@@ -93,11 +103,12 @@ function walkMarkdownFiles(rootDir, currentDir = rootDir, acc = []) {
 
 function extractInlineSpeakers(body) {
   const found = new Set();
-  const re = /^(?:\*\*|\[?\d{1,2}:\d{2}(?::\d{2})?\]?\s+)?([A-Z][A-Za-z0-9 _-]{1,24})(?:\*\*)?:\s+\S/gm;
+  const re =
+    /^(?:\*\*|\[?\d{1,2}:\d{2}(?::\d{2})?\]?\s+)?((?:[A-Z][A-Za-z0-9 _-]{1,24})|(?:[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}][\p{L}\p{N} _-]{0,20}))(?:\*\*)?:\s+\S/gmu;
   let m;
   while ((m = re.exec(body)) !== null) {
-    const candidate = m[1].trim();
-    if (!/^(Note|Summary|Decision|Decisions|Action|Actions|Date|Topic|Agenda)$/i.test(candidate)) {
+    const candidate = nfc(m[1]).trim();
+    if (!/^(Note|Summary|Decision|Decisions|Action|Actions|Date|Topic|Agenda|메모|요약|결정|결정사항|액션|할일|날짜|주제|안건|참고)$/i.test(candidate)) {
       found.add(candidate);
     }
   }
@@ -109,11 +120,11 @@ export function loadVault(vaultDir) {
   const files = walkMarkdownFiles(resolvedRoot).sort();
   const notes = files.map((absPath) => {
     const relPath = path.relative(resolvedRoot, absPath).split(path.sep).join('/');
-    const slug = path.basename(relPath, path.extname(relPath));
+    const slug = nfc(path.basename(relPath, path.extname(relPath)));
     const raw = fs.readFileSync(absPath, 'utf8');
     const {frontmatter, body} = parseFrontmatter(raw);
     const h1Match = body.match(/^#\s+(.+)$/m);
-    const title = frontmatter.title || (h1Match ? h1Match[1].trim() : slug);
+    const title = nfc(frontmatter.title || (h1Match ? h1Match[1].trim() : slug));
     const date = frontmatter.date || frontmatter.created_at || null;
     const speakers = Array.isArray(frontmatter.speakers)
       ? frontmatter.speakers
@@ -151,23 +162,23 @@ function buildSnippet(body, term) {
 }
 
 export function searchMeetings(vault, {query = '', speaker = '', tag = '', fromDate = '', toDate = '', limit = 10} = {}) {
-  const terms = String(query).toLowerCase().split(/\s+/).map((t) => t.trim()).filter(Boolean);
-  const speakerNeedle = String(speaker || '').toLowerCase().trim();
-  const tagNeedle = String(tag || '').toLowerCase().trim();
+  const terms = normKey(query).split(/\s+/).map((t) => t.trim()).filter(Boolean);
+  const speakerNeedle = normKey(speaker);
+  const tagNeedle = normKey(tag);
   const scored = [];
 
   for (const note of vault.notes) {
-    if (speakerNeedle && !note.speakers.some((s) => s.toLowerCase().includes(speakerNeedle))) continue;
-    if (tagNeedle && !note.tags.some((t) => t.toLowerCase().includes(tagNeedle))) continue;
+    if (speakerNeedle && !note.speakers.some((s) => normKey(s).includes(speakerNeedle))) continue;
+    if (tagNeedle && !note.tags.some((t) => normKey(t).includes(tagNeedle))) continue;
     if (fromDate && note.date && String(note.date) < fromDate) continue;
     if (toDate && note.date && String(note.date) > toDate) continue;
 
     let score = terms.length === 0 ? 1 : 0;
-    const titleLower = note.title.toLowerCase();
-    const bodyLower = note.body.toLowerCase();
+    const titleLower = normKey(note.title);
+    const bodyLower = normKey(note.body);
     for (const term of terms) {
       if (titleLower.includes(term)) score += 5;
-      if (note.wikiLinks.some((w) => w.toLowerCase().includes(term))) score += 3;
+      if (note.wikiLinks.some((w) => normKey(w).includes(term))) score += 3;
       let idx = 0, hits = 0;
       while ((idx = bodyLower.indexOf(term, idx)) !== -1 && hits < 10) {
         hits++;
@@ -194,25 +205,26 @@ export function searchMeetings(vault, {query = '', speaker = '', tag = '', fromD
 }
 
 export function listActionItems(vault, {status = 'open', owner = '', limit = 50} = {}) {
-  const ownerNeedle = String(owner || '').toLowerCase().trim();
+  const ownerNeedle = normKey(owner);
   return vault.notes
     .flatMap((n) => n.actions.map((a) => ({...a, title: n.title, date: n.date})))
     .filter((item) => {
       if (status === 'open' && item.completed) return false;
       if (status === 'completed' && !item.completed) return false;
-      if (ownerNeedle && (!item.owner || !item.owner.toLowerCase().includes(ownerNeedle))) return false;
+      if (ownerNeedle && (!item.owner || !normKey(item.owner).includes(ownerNeedle))) return false;
       return true;
     })
     .slice(0, Math.max(1, Math.min(200, Number(limit) || 50)));
 }
 
 export function readNote(vault, target) {
-  const needle = String(target || '').trim().replace(/^\[\[|\]\]$/g, '');
+  const needle = nfc(target).trim().replace(/^\[\[|\]\]$/g, '');
+  const needleKey = needle.toLowerCase();
   const found = vault.notes.find(
     (n) =>
-      n.relPath === needle ||
-      n.slug.toLowerCase() === needle.toLowerCase() ||
-      n.title.toLowerCase() === needle.toLowerCase(),
+      nfc(n.relPath) === needle ||
+      normKey(n.slug) === needleKey ||
+      normKey(n.title) === needleKey,
   );
   if (!found) return null;
   const backlinks = vault.notes
@@ -220,7 +232,7 @@ export function readNote(vault, target) {
       (other) =>
         other.relPath !== found.relPath &&
         other.wikiLinks.some(
-          (w) => w.toLowerCase() === found.slug.toLowerCase() || w.toLowerCase() === found.title.toLowerCase(),
+          (w) => normKey(w) === normKey(found.slug) || normKey(w) === normKey(found.title),
         ),
     )
     .map((other) => ({file: other.relPath, title: other.title, date: other.date}));
@@ -239,14 +251,14 @@ export function readNote(vault, target) {
 }
 
 export function buildTopicGraph(vault) {
-  const slugSet = new Set(vault.notes.map((n) => n.slug.toLowerCase()));
-  const titleSet = new Set(vault.notes.map((n) => n.title.toLowerCase()));
+  const slugSet = new Set(vault.notes.map((n) => normKey(n.slug)));
+  const titleSet = new Set(vault.notes.map((n) => normKey(n.title)));
   const edges = [], unresolvedLinks = [];
   const topicCounts = new Map();
 
   for (const note of vault.notes) {
     for (const target of note.wikiLinks) {
-      const key = target.toLowerCase();
+      const key = normKey(target);
       topicCounts.set(target, (topicCounts.get(target) || 0) + 1);
       edges.push({from: note.relPath, to: target});
       if (!slugSet.has(key) && !titleSet.has(key)) unresolvedLinks.push({from: note.relPath, target});
@@ -461,7 +473,7 @@ export function handleMcpRequest(vaultDir, msg) {
         result: {
           protocolVersion: params?.protocolVersion || '2024-11-05',
           capabilities: {tools: {}, resources: {}},
-          serverInfo: {name: 'okf-wiki-mcp', version: '1.0.4'},
+          serverInfo: {name: 'okf-wiki-mcp', version: '1.0.5'},
         },
       };
     }

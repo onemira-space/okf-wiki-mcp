@@ -165,7 +165,7 @@ test('7. MCP tool definitions include titles, read-only annotations, and paramet
   const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'okf-wiki-empty-'));
   try {
     const init = handleMcpRequest(emptyDir, {jsonrpc: '2.0', id: 1, method: 'initialize', params: {protocolVersion: '2024-11-05'}});
-    assert.equal(init.result.serverInfo.version, '1.0.4');
+    assert.equal(init.result.serverInfo.version, '1.0.5');
     const list = handleMcpRequest(emptyDir, {jsonrpc: '2.0', id: 2, method: 'tools/list'});
     assert.equal(list.result.tools.length, 5);
     for (const tool of list.result.tools) {
@@ -182,5 +182,46 @@ test('7. MCP tool definitions include titles, read-only annotations, and paramet
     assert.equal(JSON.parse(stats.result.content[0].text).totalNotes, 0);
   } finally {
     fs.rmSync(emptyDir, {recursive: true, force: true});
+  }
+});
+
+test('8. Unicode/Korean speakers, @owner tasks, macOS NFD filenames vs NFC [[wiki-links]], and single-quote frontmatter', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'okf-wiki-ko-'));
+  try {
+    // Simulate macOS APFS NFD Hangul filename linked by NFC [[로컬-아키텍처]]
+    const nfdFile = '로컬-아키텍처.md'.normalize('NFD');
+    fs.writeFileSync(
+      path.join(dir, nfdFile),
+      `---\ntitle: '로컬 아키텍처'\ndate: 2026-12-16\ntags: [로컬AI, MCP]\n---\n# 로컬 아키텍처\n\n[00:12] 김민준: 온디바이스 전사 레이턴시 확인 완료.\n[00:25] 박서연: OKF 마크다운 스키마 확정했습니다.\n메모: 테스트 라벨은 화자에서 제외되어야 함.\n`,
+    );
+    fs.writeFileSync(
+      path.join(dir, '2026-12-16-주간회의.md'),
+      `---\ntitle: '주간 기술 회의\ndate: 2026-12-16\n---\n# 주간 기술 회의\n\n관련 문서: [[로컬-아키텍처]]\n\n- [ ] 한국어 벤치마크 정리 @김민준\n- [ ] **박서연**: Claude Code MCP 설정 문서화\n`,
+    );
+    const vault = loadVault(dir);
+    const graph = buildTopicGraph(vault);
+    assert.equal(graph.unresolvedLinks.length, 0, 'NFC [[로컬-아키텍처]] must resolve against NFD filename');
+
+    const arch = readNote(vault, '[[로컬-아키텍처]]');
+    assert.ok(arch, 'readNote must resolve Hangul wiki-link');
+    assert.equal(arch.title, '로컬 아키텍처');
+    assert.equal(arch.backlinks.length, 1);
+    assert.deepEqual(arch.speakers, ['김민준', '박서연']);
+
+    const meeting = readNote(vault, '2026-12-16-주간회의.md');
+    assert.equal(meeting.title, "'주간 기술 회의", 'unmatched leading apostrophe must not strip trailing character');
+
+    const minjunTasks = listActionItems(vault, {status: 'open', owner: '김민준'});
+    assert.equal(minjunTasks.length, 1);
+    assert.equal(minjunTasks[0].owner, '김민준');
+
+    const seoyeonTasks = listActionItems(vault, {status: 'open', owner: '박서연'});
+    assert.equal(seoyeonTasks.length, 1);
+    assert.equal(seoyeonTasks[0].owner, '박서연');
+
+    const hits = searchMeetings(vault, {query: '온디바이스', speaker: '김민준', tag: '로컬AI'});
+    assert.equal(hits.length, 1);
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
   }
 });
