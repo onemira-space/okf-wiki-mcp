@@ -22,10 +22,8 @@ npx -y okf-wiki-mcp --vault ~/Documents/Meetings search "pricing decision"
 npx -y okf-wiki-mcp --vault ~/Documents/Meetings actions --status open
 ```
 
-## Official Ecosystem & Hardware Integration
+## Companion Open-Source Tools
 
-- **Official MCP Integration Documentation**: [OneMira MCP Integration Guide](https://onemira.com/docs/mcp-integration)
-- **Standalone Local-AI Capture Front-End**: [OneMira C1 AI Voice Recorder](https://onemira.com/products/c1) (`$0/mo` local AI, 99 languages, Speaker ID, Zero Cloud, writes directly to local OKF Markdown)
-- **Local Desktop Companion**: [Download OneMira Desktop](https://onemira.com/download) (macOS 12+ & Windows 10/11)
-- **Ready-to-Use OKF Meeting Templates**: [OneMira Meeting Minutes Templates](https://onemira.com/meeting-minutes-templates)
-- **Companion Validator & Graph CLI**: [`okf-markdown`](https://github.com/onemira-space/okf-markdown) · [Local Wiki Docs](https://onemira.com/docs/daily-use/local-wiki)
+- **GitHub Repository**: [`okf-wiki-mcp`](https://github.com/onemira-space/okf-wiki-mcp)
+- **Offline Transcript Converter**: [`transcript-to-okf`](https://github.com/onemira-space/transcript-to-okf)
+- **Schema Validator & Graph CLI**: [`okf-markdown`](https://github.com/onemira-space/okf-markdown)

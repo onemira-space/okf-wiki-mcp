@@ -2,12 +2,12 @@
 
 [![okf-wiki-mcp MCP server](https://glama.ai/mcp/servers/onemira-space/okf-wiki-mcp/badges/score.svg)](https://glama.ai/mcp/servers/onemira-space/okf-wiki-mcp) [![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
 
-Zero-dependency, 100% offline **Model Context Protocol (`MCP` JSON-RPC 2.0)** stdio server and CLI for querying local **Google OKF v0.2** and **Obsidian Markdown** meeting-notes vaults inside **Claude Desktop**, **Claude Code**, **Cursor**, **Windsurf**, and **OneMira**.
+Zero-dependency, 100% offline **Model Context Protocol (`MCP` JSON-RPC 2.0)** stdio server and CLI for querying local **Open Knowledge Format (`OKF v0.2`)** and **Obsidian Markdown** meeting-notes vaults inside **Claude Desktop**, **Claude Code**, **Cursor**, and **Windsurf**.
 
 - **Zero npm runtime dependencies** — pure Node.js `>=18` standard library (`node:fs`, `node:path`), single-file auditable core (`src/index.mjs`).
 - **100% Local & Zero Cloud** — reads `.md` transcripts, YAML frontmatter, `[[wiki-links]]`, and `- [ ]` action items directly from disk with zero external network calls.
 - **Unicode / CJK & macOS NFD-safe** — normalizes macOS APFS NFD filenames against NFC `[[wiki-links]]`, and extracts Unicode/Hangul/CJK `@owner` assignments and inline speaker labels cleanly.
-- **Works with any local Markdown vault** — Obsidian vaults, transcripts migrated via [`transcript-to-okf`](https://github.com/onemira-space/transcript-to-okf) from Otter/Plaud/HiNotes/Notta, or local notes captured with [OneMira](https://onemira.com/products/c1).
+- **Works with any local Markdown vault** - Obsidian vaults, transcripts migrated via [`transcript-to-okf`](https://github.com/onemira-space/transcript-to-okf) from Otter/Zoom/Teams/SRT/VTT, or any plain-text Markdown meeting notes folder.
 
 ---
 
@@ -55,13 +55,10 @@ Add to `claude_desktop_config.json` or `.cursor/mcp.json`:
 
 ## Companion Open-Source Local Context Tools
 
-- **[OneMira MCP Integration Guide](https://onemira.com/docs/mcp-integration)** — Full architecture reference for OneMira Desktop's native `mira` CLI & MCP server.
-- **[AI Voice Recorder for Obsidian & Local Markdown Workflows](https://onemira.com/blogs/ai-voice-recorder-for-obsidian-and-local-markdown)** — End-to-end local `.md` + stereo `.wav` setup guide.
-- **[`transcript-to-okf`](https://github.com/onemira-space/transcript-to-okf)** — Offline multi-vendor transcript migrator (Otter.ai, Plaud, HiNotes/HiDock, Notta, Zoom/Teams WebVTT & SRT -> OKF v0.2 Markdown).
-- **[`okf-markdown`](https://github.com/onemira-space/okf-markdown)** — OKF v0.2 schema validator & relational link linter.
-- **[`meeting-minutes-md`](https://github.com/onemira-space/meeting-minutes-md)** — 7-language (`EN/DE/FR/IT/ES/PT/KO`) agenda & meeting-minutes formatter.
-- **[`ai-voice-recorder-tco-dataset`](https://github.com/onemira-space/ai-voice-recorder-tco-dataset)** — CC-BY-4.0 2026 AI voice recorder spec & 24-month TCO calculator (`Compare 20+ AI voice recorders` at [onemira.com/compare](https://onemira.com/compare)).
+- **[`okf-wiki-mcp` Documentation](https://onemira-space.github.io/okf-wiki-mcp/)** - Tool schema, read-only security model, and stdio MCP setup reference.
+- **[`transcript-to-okf`](https://github.com/onemira-space/transcript-to-okf)** - Offline multi-vendor transcript migrator (Otter.ai, Zoom/Teams WebVTT, SRT, and timestamped `.txt`/`.md` exports -> OKF v0.2 Markdown).
+- **[`okf-markdown`](https://github.com/onemira-space/okf-markdown)** - OKF v0.2 schema validator & relational `[[wiki-link]]` linter (Node.js, Python & Rust).
 
 ## License
 
-MIT © [OneMira](https://onemira.com)
+MIT © OneMira

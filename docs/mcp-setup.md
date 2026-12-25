@@ -25,8 +25,8 @@ Add `okf-wiki-mcp` to your `claude_desktop_config.json` or `.cursor/mcp.json`:
 - Supports both newline-delimited JSON-RPC 2.0 and `Content-Length` stdio framing.
 - Zero outbound HTTP requests, zero telemetry, zero API keys required.
 
-## Full Integration Guides
+## Related Repositories
 
-- [OneMira MCP Integration Guide](https://onemira.com/docs/mcp-integration)
-- [AI Voice Recorder for Obsidian & Local Markdown](https://onemira.com/blogs/ai-voice-recorder-for-obsidian-and-local-markdown)
-- [OneMira C1 Hardware Overview](https://onemira.com/products/c1)
+- [`okf-wiki-mcp` Source (MIT)](https://github.com/onemira-space/okf-wiki-mcp)
+- [`transcript-to-okf` Offline Transcript Converter](https://github.com/onemira-space/transcript-to-okf)
+- [`okf-markdown` Schema Validator & Link Graph CLI](https://github.com/onemira-space/okf-markdown)

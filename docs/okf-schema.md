@@ -23,8 +23,8 @@ tags: ["architecture", "local-first"]
 - [ ] @alex Run `npx okf-markdown validate ./vault` in pre-commit hook
 ```
 
-## Related Resources
+## Related Repositories
 
-- [OneMira Local Wiki Documentation](https://onemira.com/docs/daily-use/local-wiki)
-- [No-Subscription Local AI Voice Recorder Architecture](https://onemira.com/ai-voice-recorder-without-subscription)
-- [OKF Meeting Templates](https://onemira.com/meeting-minutes-templates)
+- [`okf-markdown` Validator & Graph CLI](https://github.com/onemira-space/okf-markdown)
+- [`transcript-to-okf` Transcript Migrator](https://github.com/onemira-space/transcript-to-okf)
+- [`okf-wiki-mcp` Documentation](https://onemira-space.github.io/okf-wiki-mcp/)

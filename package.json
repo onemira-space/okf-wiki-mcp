@@ -2,11 +2,11 @@
   "name": "okf-wiki-mcp",
   "mcpName": "io.github.onemira-space/okf-wiki-mcp",
   "version": "1.0.5",
-  "description": "Zero-dependency offline Model Context Protocol (MCP) server & CLI for querying local Google OKF v0.2 and Obsidian Markdown meeting-notes vaults in Claude Desktop, Claude Code, Cursor & OneMira",
+  "description": "Zero-dependency read-only Model Context Protocol (MCP) server & CLI for querying local Open Knowledge Format (OKF v0.2) and Obsidian Markdown meeting-notes vaults in Claude Desktop, Claude Code & Cursor",
   "type": "module",
   "license": "MIT",
-  "author": "OneMira Engineering (https://onemira.com)",
-  "homepage": "https://onemira.com/docs/mcp-integration",
+  "author": "OneMira Open Source",
+  "homepage": "https://onemira-space.github.io/okf-wiki-mcp/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/onemira-space/okf-wiki-mcp.git"
@@ -44,11 +44,9 @@
     "open-knowledge-format",
     "markdown",
     "meeting-notes",
-    "voice-recorder",
     "local-ai",
     "claude-desktop",
     "claude-code",
-    "cursor",
-    "onemira"
+    "cursor"
   ]
 }

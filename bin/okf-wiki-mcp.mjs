@@ -28,7 +28,7 @@ Usage:
   okf-wiki-mcp --vault <dir> read <note>             Read a note with frontmatter & incoming backlinks
   okf-wiki-mcp --vault <dir> graph                   Output relational [[wiki-link]] topic graph
 
-Docs: https://onemira.com/docs/mcp-integration`);
+Docs: https://onemira-space.github.io/okf-wiki-mcp/`);
   process.exit(0);
 }
 
